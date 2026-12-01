@@ -20,18 +20,30 @@
 function my_pmpro_billing_contact_cc( $headers, $email ) {
 	// The templates that should be copied to the billing contact.
 	// Add or remove slugs here to control which emails are copied.
+	// Uncomment a line to copy that email to the billing contact too.
 	$billing_templates = array(
-		'invoice',         // Recurring Payment Receipt
-		'checkout_paid',   // Initial paid checkout receipt
-		'billing_failure', // Payment Failure
+		'invoice',                 // Recurring Payment Receipt
+		'checkout_paid',           // Checkout - Paid
+		'billing_failure',         // Payment Failure
+		// 'checkout_check',       // Checkout - Pay by Check
+		// 'refund',               // Refund
+		// 'payment_action',       // Payment Action Required
+		// 'credit_card_expiring', // Credit Card Expiring
+		// 'billing',              // Billing Information Updated
 	);
 
 	if ( ! in_array( $email->template, $billing_templates, true ) ) {
 		return $headers;
 	}
 
-	// $email->email is the member's email address for these templates.
-	$member = get_user_by( 'email', $email->email );
+	// Get the member from the email data. The recipient ($email->email) can be
+	// changed by the template's "To" setting or the pmpro_email_recipient filter,
+	// so it may not be the member.
+	if ( empty( $email->data['user_login'] ) ) {
+		return $headers;
+	}
+
+	$member = get_user_by( 'login', $email->data['user_login'] );
 	if ( empty( $member ) ) {
 		return $headers;
 	}
