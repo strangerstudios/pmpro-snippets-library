@@ -62,7 +62,8 @@ if ( ! defined( 'MY_PMPRODL_AUTO_DOWNLOAD' ) ) {
 function my_pmprodl_can_instant_join( $level_id, $user_id ) {
 	$level_id = (int) $level_id;
 
-	if ( empty( $user_id ) || empty( $level_id ) || ! function_exists( 'pmpro_isLevelFree' ) ) {
+	// pmpro_get_membership_levels_for_user_in_group() was added in PMPro 3.4. On older versions, keep the normal checkout link.
+	if ( empty( $user_id ) || empty( $level_id ) || ! function_exists( 'pmpro_get_membership_levels_for_user_in_group' ) ) {
 		return false;
 	}
 
@@ -108,19 +109,32 @@ function my_pmprodl_checkout_needs_input( $level_id ) {
 	}
 
 	// Captcha, unless already passed this session.
-	// pmpro_captcha() picks the captcha service in PMPro 3.9+. Older versions only had reCAPTCHA.
-	$captcha = function_exists( 'pmpro_captcha' ) ? pmpro_captcha() : ( get_option( 'pmpro_recaptcha' ) ? 'recaptcha' : '' );
-	if ( 'recaptcha' === $captcha ) {
-		if ( ! function_exists( 'pmpro_recaptcha_is_validated' ) || true !== pmpro_recaptcha_is_validated() ) {
+	// pmpro_captcha() picks the one captcha service in PMPro 3.9+. Before that, reCAPTCHA and
+	// Cloudflare Turnstile were separate settings, and checkout required each one that was on.
+	if ( function_exists( 'pmpro_captcha' ) ) {
+		$captchas = array_filter( array( pmpro_captcha() ) );
+	} else {
+		$captchas = array();
+		if ( get_option( 'pmpro_recaptcha' ) ) {
+			$captchas[] = 'recaptcha';
+		}
+		if ( get_option( 'pmpro_cloudflare_turnstile' ) ) {
+			$captchas[] = 'turnstile';
+		}
+	}
+	foreach ( $captchas as $captcha ) {
+		if ( 'recaptcha' === $captcha ) {
+			if ( ! function_exists( 'pmpro_recaptcha_is_validated' ) || true !== pmpro_recaptcha_is_validated() ) {
+				return true;
+			}
+		} elseif ( 'turnstile' === $captcha ) {
+			if ( ! pmpro_get_session_var( 'pmpro_cloudflare_turnstile_validated' ) ) {
+				return true;
+			}
+		} else {
+			// Some other captcha service. We can't tell whether it has been passed.
 			return true;
 		}
-	} elseif ( 'turnstile' === $captcha ) {
-		if ( ! pmpro_get_session_var( 'pmpro_cloudflare_turnstile_validated' ) ) {
-			return true;
-		}
-	} elseif ( ! empty( $captcha ) ) {
-		// Some other captcha service. We can't tell whether it has been passed.
-		return true;
 	}
 
 	// Required user fields shown at checkout for this level.
@@ -363,7 +377,23 @@ add_filter( 'render_block_pmpro-downloads/download', 'my_pmprodl_render_block' )
 add_filter( 'render_block_pmpro-downloads/download-library', 'my_pmprodl_render_block' );
 
 /**
- * After an instant join, send the user back to the download and queue the automatic download.
+ * After an instant join, queue the automatic download for the next page load.
+ * Stored server side so outside links can't trigger it.
+ *
+ * @param int $user_id The user ID.
+ * @param MemberOrder $order The checkout order.
+ */
+function my_pmprodl_queue_auto_download( $user_id, $order ) {
+	if ( empty( $_POST['my_pmprodl_join'] ) || ! MY_PMPRODL_AUTO_DOWNLOAD || empty( $_POST['pmprodl_download'] ) ) {
+		return;
+	}
+
+	set_transient( 'my_pmprodl_auto_download_' . (int) $user_id, (int) $_POST['pmprodl_download'], 5 * MINUTE_IN_SECONDS );
+}
+add_action( 'pmpro_after_checkout', 'my_pmprodl_queue_auto_download', 10, 2 );
+
+/**
+ * After an instant join, send the user back to the page holding the download.
  *
  * @param string $url The confirmation page URL.
  * @param int $user_id The user ID.
@@ -373,11 +403,6 @@ add_filter( 'render_block_pmpro-downloads/download-library', 'my_pmprodl_render_
 function my_pmprodl_confirmation_url( $url, $user_id, $level ) {
 	if ( empty( $_POST['my_pmprodl_join'] ) ) {
 		return $url;
-	}
-
-	// Remember the download for the next page load. Stored server side so outside links can't trigger it.
-	if ( MY_PMPRODL_AUTO_DOWNLOAD && ! empty( $_POST['pmprodl_download'] ) ) {
-		set_transient( 'my_pmprodl_auto_download_' . (int) $user_id, (int) $_POST['pmprodl_download'], 5 * MINUTE_IN_SECONDS );
 	}
 
 	if ( ! empty( $_POST['redirect_to'] ) ) {
