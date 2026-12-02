@@ -19,6 +19,11 @@ function my_send_pmpro_confirmation_emails_from_dashboard( $level_id, $user_id, 
 		return;
 	}
 
+	// Skip checkout completions (e.g. marking a Pay By Check order as paid). These send their own checkout email.
+	if ( did_action( 'pmpro_checkout_before_change_membership_level' ) ) {
+		return;
+	}
+
 	// If you want to exclude certain level ids, add them here.
 	$excluded_level_ids = array();
 
