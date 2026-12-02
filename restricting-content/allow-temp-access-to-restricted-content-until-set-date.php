@@ -20,7 +20,7 @@
 function my_pmpro_allow_temp_access_for_non_members( $hasaccess, $mypost, $myuser, $post_membership_levels ) {
 
 	// Do not affect existing memberships access to posts.
-	if ( pmpro_hasMembershipLevel() ) {
+	if ( ! empty( $myuser->ID ) && pmpro_hasMembershipLevel( null, $myuser->ID ) ) {
 		return $hasaccess;
 	}
 
