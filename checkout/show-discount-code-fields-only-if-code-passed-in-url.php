@@ -14,7 +14,7 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 function my_pmpro_show_discount_code_hide_fields( $show ) {
-	if ( empty( $_REQUEST['discount_code'] ) ) {
+	if ( empty( $_REQUEST['pmpro_discount_code'] ) && empty( $_REQUEST['discount_code'] ) ) {
 		$show = false;
 	}
 	return $show;
