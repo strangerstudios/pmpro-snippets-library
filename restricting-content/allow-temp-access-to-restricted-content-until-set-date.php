@@ -20,7 +20,7 @@
 function my_pmpro_allow_temp_access_for_non_members( $hasaccess, $mypost, $myuser, $post_membership_levels ) {
 
 	// Do not affect existing memberships access to posts.
-	if ( pmpro_hasMembershipLevel() ) {
+	if ( ! empty( $myuser->ID ) && pmpro_hasMembershipLevel( null, $myuser->ID ) ) {
 		return $hasaccess;
 	}
 
@@ -30,11 +30,9 @@ function my_pmpro_allow_temp_access_for_non_members( $hasaccess, $mypost, $myuse
 	// Get the difference in date.
 	$diff = $end_date - $today;
 
-	// If end date is today or earlier, grant access - if today > end date, return false.
+	// Grant access through the end date. After that, keep PMPro's own access check.
 	if ( $diff >= 0 ) {
 		$hasaccess = true;
-	} else {
-		$hasaccess = false;
 	}
 
 	return $hasaccess;
