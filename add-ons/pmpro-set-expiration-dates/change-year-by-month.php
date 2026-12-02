@@ -7,7 +7,7 @@
  * layout: snippet
  * collection: add-ons, pmpro-set-expiration-dates
  * category: expiration date
- * link: https://www.paidmembershipspro.com/adjust-set-expiration-year-after-specific-month/
+ * link: https://www.paidmembershipspro.com/adjust-the-set-expiration-year-after-a-specific-month/
  *
  * The Set Expiration Date add-on stores its raw expiration string using year
  * placeholders: "Y1" (or the shorthand "Y") is the current year and "Y2" is the
