@@ -16,7 +16,7 @@
 * Read this companion article for step-by-step directions on either method.
 * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
 */
-function my_pmpro_disable_member_emails($recipient, $email) {
+function my_pmpro_disable_member_emails_by_level($recipient, $email) {
 	$user      = get_user_by('login', $email->data['user_login']);
 	$levels    = pmpro_getMembershipLevelsForUser( $user->ID );
 	$level_ids = empty( $levels ) ? array() : wp_list_pluck( $levels, 'id' );
@@ -27,4 +27,4 @@ function my_pmpro_disable_member_emails($recipient, $email) {
      
 	return $recipient;
  }
- add_filter( 'pmpro_email_recipient', 'my_pmpro_disable_member_emails', 10, 2 );
+ add_filter( 'pmpro_email_recipient', 'my_pmpro_disable_member_emails_by_level', 10, 2 );

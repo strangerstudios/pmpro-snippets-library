@@ -18,11 +18,11 @@
 /**
  * Widget for filtering the directory by location and distance.
  */
-class My_PMPro_Directory_Widget extends WP_Widget {
+class My_PMPro_Location_Directory_Widget extends WP_Widget {
 
 	public function __construct() {
 		parent::__construct(
-			'my_pmpro_directory_widget',
+			'my_pmpro_location_directory_widget',
 			'My PMPro Directory Widget',
 			array( 'description' => 'Filter the PMPro Member Directory' )
 		);
@@ -71,10 +71,10 @@ class My_PMPro_Directory_Widget extends WP_Widget {
 	}
 }
 
-function my_pmpro_register_directory_widget() {
-	register_widget( 'My_PMPro_Directory_Widget' );
+function my_pmpro_register_location_directory_widget() {
+	register_widget( 'My_PMPro_Location_Directory_Widget' );
 }
-add_action( 'widgets_init', 'my_pmpro_register_directory_widget' );
+add_action( 'widgets_init', 'my_pmpro_register_location_directory_widget' );
 
 /**
  * Remove the SQL LIMIT when filtering by location so the distance filter
@@ -225,7 +225,7 @@ add_filter( 'do_shortcode_tag', 'my_pmpromd_fix_shortcode_output', 10, 2 );
 /**
  * Carry location and distance params through directory pagination links.
  */
-function my_pmpromd_pagination_url_filter_directory( $query_args ) {
+function my_pmpromd_pagination_url_filter_location( $query_args ) {
 	foreach ( array( 'location', 'distance' ) as $key ) {
 		if ( ! empty( $_REQUEST[ $key ] ) ) {
 			$query_args[ $key ] = $_REQUEST[ $key ];
@@ -233,7 +233,7 @@ function my_pmpromd_pagination_url_filter_directory( $query_args ) {
 	}
 	return $query_args;
 }
-add_filter( 'pmpromd_pagination_url', 'my_pmpromd_pagination_url_filter_directory' );
+add_filter( 'pmpromd_pagination_url', 'my_pmpromd_pagination_url_filter_location' );
 
 /**
  * Calculate distance in miles (or km) between two lat/lng coordinates.

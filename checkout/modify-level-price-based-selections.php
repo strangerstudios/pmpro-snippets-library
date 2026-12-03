@@ -16,7 +16,7 @@
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
-function my_pmpro_checkout_level($level) {
+function my_pmpro_checkout_level_price_by_selections($level) {
 	if ( ! empty( $_REQUEST['option1'] ) || ! empty( $_SESSION['option1'] ) ) {
 		$level->initial_payment = $level->initial_payment + 100;
 		//$level->billing_amount = $level->billing_amount + 100;	//to update recurring payments too
@@ -24,4 +24,4 @@ function my_pmpro_checkout_level($level) {
 
 	return $level;
 }
-add_filter( "pmpro_checkout_level", "my_pmpro_checkout_level" );
+add_filter( "pmpro_checkout_level", "my_pmpro_checkout_level_price_by_selections" );
