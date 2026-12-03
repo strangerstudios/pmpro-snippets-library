@@ -14,7 +14,7 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 
-function my_pmpro_member_links_top() {
+function my_pmpro_member_menu_links_top() {
 	echo '<li><h3>Account Menu</h3>';
 	$pmpro_login_widget_menu_defaults = array(
 		'theme_location'  => 'pmpro-login-widget',
@@ -32,4 +32,4 @@ function my_pmpro_member_links_top() {
 		echo '<li><hr /><a href="/membership-checkout/?pmpro_level=5">Upgrade to Full Membership</a></li>';
 	}
 }
-add_action( 'pmpro_member_links_top', 'my_pmpro_member_links_top' );
+add_action( 'pmpro_member_links_top', 'my_pmpro_member_menu_links_top' );

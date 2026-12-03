@@ -19,7 +19,7 @@
  * Add the "Manage Subscription at PayPal" link to the member action links on
  * the Membership Account page and the Billing page memberships section.
  */
-function my_pmpro_member_action_links_add_paypal( $pmpro_member_action_links, $level_id ) {
+function my_pmpro_member_action_links_add_paypal_addon( $pmpro_member_action_links, $level_id ) {
 	global $current_user;
 
 	// Retrieve subscriptions for the current user and level.
@@ -41,7 +41,7 @@ function my_pmpro_member_action_links_add_paypal( $pmpro_member_action_links, $l
 
 	return $pmpro_member_action_links;
 }
-add_filter( 'pmpro_member_action_links', 'my_pmpro_member_action_links_add_paypal', 10, 2 );
+add_filter( 'pmpro_member_action_links', 'my_pmpro_member_action_links_add_paypal_addon', 10, 2 );
 
 /**
  * Add the "Manage Subscription at PayPal" link to the subscription info card

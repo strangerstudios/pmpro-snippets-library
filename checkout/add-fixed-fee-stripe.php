@@ -13,7 +13,7 @@
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
-function my_pmpro_checkout_level( $level ){
+function my_pmpro_checkout_level_stripe_fee( $level ){
 	if ( ! empty( $_REQUEST['gateway'] ) ) {
 		if ( $_REQUEST['gateway'] == 'stripe' ) {
 			$level->initial_payment = $level->initial_payment + 3;	//Updates initial payment value
@@ -22,4 +22,4 @@ function my_pmpro_checkout_level( $level ){
 	}
 	return $level;
 }
-add_filter( "pmpro_checkout_level", "my_pmpro_checkout_level" );
+add_filter( "pmpro_checkout_level", "my_pmpro_checkout_level_stripe_fee" );

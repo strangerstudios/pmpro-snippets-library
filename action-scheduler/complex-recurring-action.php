@@ -7,7 +7,7 @@
  * When the task is run, it will execute the 'my_custom_user_task_handler'
  * with the passed-in user ID and custom data.
  */
-function my_custom_weekly_action() {
+function my_custom_complex_weekly_action() {
 	// Let's loop over some items and setup actions for each one
 	$users_ids = array( 1, 2, 3 ); // Example user IDs
 
@@ -22,7 +22,7 @@ function my_custom_weekly_action() {
 		);
 	}
 }
-add_action( 'pmpro_schedule_weekly', 'my_custom_weekly_action' );
+add_action( 'pmpro_schedule_weekly', 'my_custom_complex_weekly_action' );
 
 /**
  * Custom task function that will be executed for each user ID scheduled.

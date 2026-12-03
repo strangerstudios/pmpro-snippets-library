@@ -17,7 +17,7 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 
-function my_pmpro_email_headers( $headers, $email ) {
+function my_pmpro_email_headers_bcc_admin_for_level( $headers, $email ) {
 	// Set default BCC address to the site admin email.
 	$admin_email = get_bloginfo( 'admin_email' );
 
@@ -36,4 +36,4 @@ function my_pmpro_email_headers( $headers, $email ) {
 
 	return $headers;
 }
-add_filter( 'pmpro_email_headers', 'my_pmpro_email_headers', 10, 2 );
+add_filter( 'pmpro_email_headers', 'my_pmpro_email_headers_bcc_admin_for_level', 10, 2 );

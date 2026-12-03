@@ -60,7 +60,7 @@ function my_init_membership_level_translate() {
 add_action( 'init', 'my_init_membership_level_translate', 1 );
 
 // Filter levels page and user levels.
-function my_pmpro_levels_array( $levels ) {
+function my_pmpro_translate_levels_array( $levels ) {
 	global $pmpro_translated_levels;
 
 	if ( empty( $pmpro_translated_levels ) ) {
@@ -86,8 +86,8 @@ function my_pmpro_levels_array( $levels ) {
 
 	return $levels;
 }
-add_filter( 'pmpro_levels_array', 'my_pmpro_levels_array' );					// filter all levels
-add_filter( 'pmpro_get_membership_levels_for_user', 'my_pmpro_levels_array' );	// filter user levels
+add_filter( 'pmpro_levels_array', 'my_pmpro_translate_levels_array' );					// filter all levels
+add_filter( 'pmpro_get_membership_levels_for_user', 'my_pmpro_translate_levels_array' );	// filter user levels
 
 // Filter checkout level.
 function my_pmpro_checkout_level_translate( $level ) {
