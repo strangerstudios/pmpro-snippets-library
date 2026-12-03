@@ -14,7 +14,7 @@
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
-function my_pmpro_applydiscountcode_return_js( $discount_code, $discount_code_id, $level_id, $code_level ) {
+function my_pmpro_applydiscountcode_return_js_amount_saved( $discount_code, $discount_code_id, $level_id, $code_level ) {
 
 	// Only continue if code is valid.
 	if ( empty( $code_level ) ) {
@@ -38,4 +38,4 @@ function my_pmpro_applydiscountcode_return_js( $discount_code, $discount_code_id
 		jQuery( "#pmpro_level_cost" ).append( <?php echo wp_json_encode( $html ); ?> );
 	<?php
 }
-add_action( 'pmpro_applydiscountcode_return_js', 'my_pmpro_applydiscountcode_return_js', 10, 4 );
+add_action( 'pmpro_applydiscountcode_return_js', 'my_pmpro_applydiscountcode_return_js_amount_saved', 10, 4 );

@@ -15,7 +15,7 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 
-function mypmpro_tax_update_script(){
+function mypmpro_vat_tax_update_script(){
 
 	global $pmpro_levels, $pmpro_vat_by_country;
 	
@@ -89,7 +89,7 @@ function mypmpro_tax_update_script(){
 	</script>
 	<?php
 }
-add_action( 'wp_footer', 'mypmpro_tax_update_script' );
+add_action( 'wp_footer', 'mypmpro_vat_tax_update_script' );
 
 function mypmpro_generate_level_cost_text(){
 

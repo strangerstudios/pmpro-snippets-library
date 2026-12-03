@@ -23,7 +23,7 @@
  */
 
 
-function my_pmpro_after_change_membership_level( $level_id, $user_id, $cancel_level = null ) {
+function my_pmpro_delete_user_after_change_membership_level( $level_id, $user_id, $cancel_level = null ) {
 
 	// are they cancelling? and don't do this from admin (e.g. when admin's are changing levels)
 	if ( ! empty( $level_id ) || is_admin() ) {
@@ -56,4 +56,4 @@ function my_pmpro_after_change_membership_level( $level_id, $user_id, $cancel_le
 		add_action( 'wpmu_delete_user', 'pmpro_delete_user' );
 	}
 }
-add_action( 'pmpro_after_change_membership_level', 'my_pmpro_after_change_membership_level', 10, 3 );
+add_action( 'pmpro_after_change_membership_level', 'my_pmpro_delete_user_after_change_membership_level', 10, 3 );

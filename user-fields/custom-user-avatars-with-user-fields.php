@@ -67,7 +67,7 @@ function my_user_avatar_filter( $avatar, $id_or_email, $args ) {
 add_filter( 'pre_get_avatar', 'my_user_avatar_filter', 20, 3 );
 
 // Add the User Avatar field at checkout and on the profile edit forms.
-function my_pmpro_add_user_fields() {
+function my_pmpro_add_avatar_user_field() {
 	if ( ! function_exists( 'pmpro_add_user_field' ) ) {
 		return false;
 	}
@@ -97,4 +97,4 @@ function my_pmpro_add_user_fields() {
 		);
 	}
 }
-add_action( 'init', 'my_pmpro_add_user_fields' );
+add_action( 'init', 'my_pmpro_add_avatar_user_field' );

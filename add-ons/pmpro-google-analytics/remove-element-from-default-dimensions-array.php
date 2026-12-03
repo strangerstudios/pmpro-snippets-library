@@ -20,10 +20,10 @@
  * @param array $dimensions The default dimensions array.
  * @return array $dimensions The customized dimensions array.
  */
-function my_pmproga4_default_custom_dimension( $dimensions ) {
+function my_pmproga4_remove_default_custom_dimension( $dimensions ) {
 	// Remove the category dimension. Change the unset dimensions as needed.
 	unset( $dimensions['category'] );
 	
 	return $dimensions;
 }
-add_filter( 'pmproga4_default_custom_dimension', 'my_pmproga4_default_custom_dimension' );
+add_filter( 'pmproga4_default_custom_dimension', 'my_pmproga4_remove_default_custom_dimension' );

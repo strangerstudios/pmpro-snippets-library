@@ -6,7 +6,7 @@
  * layout: snippet
  * collection: frontend-pages
  * category: members-account-page
- * link: https://www.paidmembershipspro.com/show-member-id-on-the-membership-account-page-for-paid-memberships-pro/
+ * link: https://www.paidmembershipspro.com/show-user-id/
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.

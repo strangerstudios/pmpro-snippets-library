@@ -16,27 +16,27 @@
 /**
  * Hide the Account Information section
  */
-function simple_checkout_hide_account_information_section( $skip_account_fields, $current_user ) {
+function simple_checkout_name_email_hide_account_information_section( $skip_account_fields, $current_user ) {
 	if ( empty( $current_user->ID ) ) {
 		$skip_account_fields = 1;
 	}
 	return $skip_account_fields;
 }
-add_filter( 'pmpro_skip_account_fields', 'simple_checkout_hide_account_information_section', 10, 2 );
+add_filter( 'pmpro_skip_account_fields', 'simple_checkout_name_email_hide_account_information_section', 10, 2 );
 
 /**
  * Don't load any of the Billing Information fields
  */
-function simple_checkout_remove_billing_address_fields( $include ) {
+function simple_checkout_name_email_remove_billing_address_fields( $include ) {
 	return false;
 }
-add_filter( 'pmpro_include_billing_address_fields', 'simple_checkout_remove_billing_address_fields' );
+add_filter( 'pmpro_include_billing_address_fields', 'simple_checkout_name_email_remove_billing_address_fields' );
 
 
 /**
  * Don't require some Account Information fields
  */
-function simple_checkout_unset_required_user_fields( $pmpro_required_user_fields ) {
+function simple_checkout_name_email_unset_required_user_fields( $pmpro_required_user_fields ) {
 	unset( $pmpro_required_user_fields['username'] );
 	unset( $pmpro_required_user_fields['password'] );
 	unset( $pmpro_required_user_fields['password2'] );
@@ -44,7 +44,7 @@ function simple_checkout_unset_required_user_fields( $pmpro_required_user_fields
 
 	return $pmpro_required_user_fields;
 }
-add_filter( 'pmpro_required_user_fields', 'simple_checkout_unset_required_user_fields', 10, 2 );
+add_filter( 'pmpro_required_user_fields', 'simple_checkout_name_email_unset_required_user_fields', 10, 2 );
 
 /**
  * Don't require the billing fields either.
@@ -66,7 +66,7 @@ add_filter( 'pmpro_required_billing_fields', 'simple_checkout_unset_required_bil
 /**
  * Auto-generate a username from the email address at checkout, but only on the PMPro checkout page.
  */
-function simple_checkout_generate_username( $username ) {
+function simple_checkout_name_email_generate_username( $username ) {
     // Only run if we're on the PMPro checkout page
     if ( function_exists( 'pmpro_is_checkout' ) && pmpro_is_checkout() ) {
         if ( empty( $username ) && isset( $_REQUEST['bemail'] ) ) {
@@ -83,7 +83,7 @@ function simple_checkout_generate_username( $username ) {
     }
     return $username;
 }
-add_filter( 'pre_user_login', 'simple_checkout_generate_username' );
+add_filter( 'pre_user_login', 'simple_checkout_name_email_generate_username' );
 
 
 /**

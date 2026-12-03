@@ -39,7 +39,7 @@ function my_pmpro_tax( $tax, $values, $order ) {
 add_filter( "pmpro_tax", "my_pmpro_tax", 10, 3 );
 
 //Adjut the level cost text
-function my_pmpro_level_cost_text( $cost, $level ) {
+function my_pmpro_level_cost_text_custom_tax( $cost, $level ) {
 
     //only applicable for levels > 1 - remove if this should apply to all levels
     if( $level->id > 1 ) {
@@ -48,4 +48,4 @@ function my_pmpro_level_cost_text( $cost, $level ) {
 
     return $cost;
 }
-add_filter( "pmpro_level_cost_text", "my_pmpro_level_cost_text", 10, 2 );
+add_filter( "pmpro_level_cost_text", "my_pmpro_level_cost_text_custom_tax", 10, 2 );

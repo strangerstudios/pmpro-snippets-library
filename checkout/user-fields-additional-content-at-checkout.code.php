@@ -17,20 +17,20 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 
- function my_pmpro_user_field_add_save_function_example( $field, $where ) {
+ function my_pmpro_additional_content_add_save_function( $field, $where ) {
 	// Match our field name
 	if ( 'more_coding_content' === $field->name ) {
 		// Add save function for our field.
-		$field->save_function = 'my_pmpro_mmpu_add_level_field_save_function'; // Set to your callback function name.
+		$field->save_function = 'my_pmpro_additional_content_save_function'; // Set to your callback function name.
 	}
  
 	return $field;
 }
-add_filter( 'pmpro_add_user_field', 'my_pmpro_user_field_add_save_function_example', 10, 2 );
+add_filter( 'pmpro_add_user_field', 'my_pmpro_additional_content_add_save_function', 10, 2 );
 /**
  * Give users an extra level based on a profile field selected at checkout or on profile page.
  */
-function my_pmpro_mmpu_add_level_field_save_function( $user_id, $field_name, $value ) {	
+function my_pmpro_additional_content_save_function( $user_id, $field_name, $value ) {	
 	
 	// Check field and give user level if appropriate.
 	if ( $field_name == 'more_coding_content' ) {

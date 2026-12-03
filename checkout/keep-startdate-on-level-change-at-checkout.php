@@ -22,7 +22,7 @@
  * @param  object $level     The object of the level being checked out for.
  * @return string $startdate The member's start datetime.
  */
-function my_pmpro_checkout_start_date( $startdate, $user_id, $level ) {
+function my_pmpro_keep_startdate_on_level_change( $startdate, $user_id, $level ) {
 	global $wpdb;
 
 	if ( ! pmpro_hasMembershipLevel( $level->id, $user_id ) ) {
@@ -36,4 +36,4 @@ function my_pmpro_checkout_start_date( $startdate, $user_id, $level ) {
 
 	return $startdate;
 }
-add_action( 'pmpro_checkout_start_date', 'my_pmpro_checkout_start_date', 15, 3 );
+add_action( 'pmpro_checkout_start_date', 'my_pmpro_keep_startdate_on_level_change', 15, 3 );
