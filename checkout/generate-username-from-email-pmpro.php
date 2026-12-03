@@ -1,7 +1,7 @@
 <?php
 /**
 * Generate a username at PMPro checkout from email for users.
-* includes hiding 'username' field using custom CSS line 67 - 79
+* Hides the Username field with custom CSS (lines 84 - 96).
 *
 * title: Generate a username at PMPro checkout from email for users.
 * layout: snippet
@@ -54,7 +54,7 @@ function my_pmpro_unset_required_username_checkout( $pmpro_required_user_fields 
 	unset( $pmpro_required_user_fields['username'] );
 	return $pmpro_required_user_fields;
 }
-add_filter( 'pmpro_required_user_fields', 'my_pmpro_unset_required_username_checkout', 10, 2 );
+add_filter( 'pmpro_required_user_fields', 'my_pmpro_unset_required_username_checkout' );
 
 
 /**
