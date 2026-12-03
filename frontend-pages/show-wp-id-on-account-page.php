@@ -6,7 +6,7 @@
  * layout: snippet
  * collection: frontend-pages
  * category: Members account page
- * link: https://www.paidmembershipspro.com/show-in-search/
+ * link: https://www.paidmembershipspro.com/show-user-id/
  * 
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
