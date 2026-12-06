@@ -10,7 +10,7 @@
  *
  * title: Filter the member directory with a sidebar widget
  * layout: snippet
- * collection: pmpro-membership-directory
+ * collection: pmpro-member-directory
  * category: directory, widget
  * link: https://www.paidmembershipspro.com/allow-users-to-filter-results-in-your-member-directory/
  *
@@ -61,58 +61,76 @@ class My_PMPro_Directory_Widget extends WP_Widget {
 			: array();
 		$max_weight = isset( $_REQUEST['max_weight'] ) && is_numeric( $_REQUEST['max_weight'] ) ? $_REQUEST['max_weight'] : '';
 		$min_weight = isset( $_REQUEST['min_weight'] ) && is_numeric( $_REQUEST['min_weight'] ) ? $_REQUEST['min_weight'] : '';
+
+		// Submit to the directory page and keep its query args (e.g. page_id on plain permalinks) and any directory search.
+		$action_url    = get_permalink( $current_post );
+		$hidden_fields = array();
+		wp_parse_str( (string) wp_parse_url( $action_url, PHP_URL_QUERY ), $hidden_fields );
+		if ( ! empty( $_REQUEST['ps'] ) ) {
+			$hidden_fields['ps'] = sanitize_text_field( wp_unslash( $_REQUEST['ps'] ) );
+		}
+		if ( ! empty( $_REQUEST['limit'] ) ) {
+			$hidden_fields['limit'] = intval( $_REQUEST['limit'] );
+		}
+
+		echo $args['before_widget'] . $args['before_title'] . 'Filter Directory' . $args['after_title'];
 		?>
-		<aside id="my_pmpro_directory_widget" class="widget my_pmpro_directory_widget">
-			<h3 class="widget-title">Filter Directory</h3>
-			<form method="get">
-				<ul>
-					<li>
-						<strong>Membership Level:</strong><br/>
-						<?php
-						foreach ( pmpro_getAllLevels() as $level ) {
-							?>
-							<label>
-								<input type="checkbox" name="membership_levels[]" value="<?php echo esc_attr( $level->id ); ?>" <?php checked( in_array( (int) $level->id, $selected_levels, true ) ); ?> />
-								<?php echo esc_html( $level->name ); ?>
-							</label><br/>
-							<?php
-						}
+		<form method="get" action="<?php echo esc_url( $action_url ); ?>">
+			<?php
+			foreach ( $hidden_fields as $hidden_name => $hidden_value ) {
+				?>
+				<input type="hidden" name="<?php echo esc_attr( $hidden_name ); ?>" value="<?php echo esc_attr( $hidden_value ); ?>" />
+				<?php
+			}
+			?>
+			<ul>
+				<li>
+					<strong>Membership Level:</strong><br/>
+					<?php
+					foreach ( pmpro_getAllLevels() as $level ) {
 						?>
-					</li>
-					<li>
-						<strong>Dog Coat Color:</strong><br/>
+						<label>
+							<input type="checkbox" name="membership_levels[]" value="<?php echo esc_attr( $level->id ); ?>" <?php checked( in_array( (int) $level->id, $selected_levels, true ) ); ?> />
+							<?php echo esc_html( $level->name ); ?>
+						</label><br/>
 						<?php
-						// Set up values to filter for.
-						$colors = array(
-							'brown'  => 'Brown',
-							'black'  => 'Black',
-							'white'  => 'White',
-							'gold'   => 'Gold',
-							'yellow' => 'Yellow',
-							'grey'   => 'Grey',
-						);
-						foreach ( $colors as $key => $value ) {
-							?>
-							<label>
-								<input type="checkbox" name="coat_color[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $selected_colors, true ) ); ?> />
-								<?php echo esc_html( $value ); ?>
-							</label><br/>
-							<?php
-						}
+					}
+					?>
+				</li>
+				<li>
+					<strong>Dog Coat Color:</strong><br/>
+					<?php
+					// Set up values to filter for.
+					$colors = array(
+						'brown'  => 'Brown',
+						'black'  => 'Black',
+						'white'  => 'White',
+						'gold'   => 'Gold',
+						'yellow' => 'Yellow',
+						'grey'   => 'Grey',
+					);
+					foreach ( $colors as $key => $value ) {
 						?>
-					</li>
-					<li>
-						<strong>Dog Weight (lbs):</strong><br/>
-						<label>Max</label><br/>
-						<input type="text" name="max_weight" value="<?php echo esc_attr( $max_weight ); ?>"><br/>
-						<label>Min</label><br/>
-						<input type="text" name="min_weight" value="<?php echo esc_attr( $min_weight ); ?>"><br/>
-					</li>
-					<li><input type="submit" value="Filter"></li>
-				</ul>
-			</form>
-		</aside>
+						<label>
+							<input type="checkbox" name="coat_color[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $selected_colors, true ) ); ?> />
+							<?php echo esc_html( $value ); ?>
+						</label><br/>
+						<?php
+					}
+					?>
+				</li>
+				<li>
+					<strong>Dog Weight (lbs):</strong><br/>
+					<label>Max</label><br/>
+					<input type="text" name="max_weight" value="<?php echo esc_attr( $max_weight ); ?>"><br/>
+					<label>Min</label><br/>
+					<input type="text" name="min_weight" value="<?php echo esc_attr( $min_weight ); ?>"><br/>
+				</li>
+				<li><input type="submit" value="Filter"></li>
+			</ul>
+		</form>
 		<?php
+		echo $args['after_widget'];
 	}
 }
 
@@ -144,11 +162,11 @@ function my_pmpro_directory_widget_filter_sql_parts( $sql_parts, $levels, $s, $p
 
 	// Filter results based on weight. The JOIN is added once, after both bounds are known.
 	$join_weight = false;
-	if ( ! empty( $_REQUEST['max_weight'] ) && is_numeric( $_REQUEST['max_weight'] ) ) {
+	if ( isset( $_REQUEST['max_weight'] ) && is_numeric( $_REQUEST['max_weight'] ) ) {
 		$join_weight        = true;
 		$sql_parts['WHERE'] .= $wpdb->prepare( ' AND um_dog_weight.meta_value <= %f ', (float) $_REQUEST['max_weight'] );
 	}
-	if ( ! empty( $_REQUEST['min_weight'] ) && is_numeric( $_REQUEST['min_weight'] ) ) {
+	if ( isset( $_REQUEST['min_weight'] ) && is_numeric( $_REQUEST['min_weight'] ) ) {
 		$join_weight        = true;
 		$sql_parts['WHERE'] .= $wpdb->prepare( ' AND um_dog_weight.meta_value >= %f ', (float) $_REQUEST['min_weight'] );
 	}
@@ -174,7 +192,8 @@ add_action( 'widgets_init', 'my_pmpro_register_directory_widget' );
 function my_pmpromd_pagination_url_filter_directory( $query_args ) {
 	$directory_filters = array( 'membership_levels', 'coat_color', 'max_weight', 'min_weight' );
 	foreach ( $directory_filters as $directory_filter ) {
-		if ( empty( $_REQUEST[ $directory_filter ] ) ) {
+		// Skip missing or blank filters, but keep a weight of 0.
+		if ( ! isset( $_REQUEST[ $directory_filter ] ) || '' === $_REQUEST[ $directory_filter ] || array() === $_REQUEST[ $directory_filter ] ) {
 			continue;
 		}
 		$value = wp_unslash( $_REQUEST[ $directory_filter ] );

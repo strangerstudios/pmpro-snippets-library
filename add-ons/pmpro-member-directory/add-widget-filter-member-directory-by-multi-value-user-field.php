@@ -7,10 +7,12 @@
  * The example user field is `areasofpractice`. Update the field name and the
  * option values in the widget and in the SQL filter to match your own user field.
  * The option values must match the values stored for the field, not their labels.
+ * Values saved through the profile or checkout are stored as a serialized array.
+ * Values added by CSV import are stored as a comma-separated list, which this filter also matches.
  *
  * title: Filter the member directory by a multi-value user field
  * layout: snippet
- * collection: pmpro-membership-directory
+ * collection: pmpro-member-directory
  * category: directory, widget
  * link: https://www.paidmembershipspro.com/allow-users-to-filter-results-in-your-member-directory/
  *
@@ -63,29 +65,47 @@ class My_PMPro_Multi_Value_Directory_Widget extends WP_Widget {
 			'Real Estate' => 'Real Estate',
 			'Tax'         => 'Tax',
 		);
+
+		// Submit to the directory page and keep its query args (e.g. page_id on plain permalinks) and any directory search.
+		$action_url    = get_permalink( $current_post );
+		$hidden_fields = array();
+		wp_parse_str( (string) wp_parse_url( $action_url, PHP_URL_QUERY ), $hidden_fields );
+		if ( ! empty( $_REQUEST['ps'] ) ) {
+			$hidden_fields['ps'] = sanitize_text_field( wp_unslash( $_REQUEST['ps'] ) );
+		}
+		if ( ! empty( $_REQUEST['limit'] ) ) {
+			$hidden_fields['limit'] = intval( $_REQUEST['limit'] );
+		}
+
+		echo $args['before_widget'] . $args['before_title'] . 'Filter Directory' . $args['after_title'];
 		?>
-		<aside id="my_pmpro_multi_value_directory_widget" class="widget my_pmpro_multi_value_directory_widget">
-			<h3 class="widget-title">Filter Directory</h3>
-			<form method="get">
-				<ul>
-					<li>
-						<strong>Areas of Practice:</strong><br/>
-						<?php
-						foreach ( $areas as $key => $value ) {
-							?>
-							<label>
-								<input type="checkbox" name="areasofpractice[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $selected_areas, true ) ); ?> />
-								<?php echo esc_html( $value ); ?>
-							</label><br/>
-							<?php
-						}
+		<form method="get" action="<?php echo esc_url( $action_url ); ?>">
+			<?php
+			foreach ( $hidden_fields as $hidden_name => $hidden_value ) {
+				?>
+				<input type="hidden" name="<?php echo esc_attr( $hidden_name ); ?>" value="<?php echo esc_attr( $hidden_value ); ?>" />
+				<?php
+			}
+			?>
+			<ul>
+				<li>
+					<strong>Areas of Practice:</strong><br/>
+					<?php
+					foreach ( $areas as $key => $value ) {
 						?>
-					</li>
-					<li><input type="submit" value="Filter"></li>
-				</ul>
-			</form>
-		</aside>
+						<label>
+							<input type="checkbox" name="areasofpractice[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $selected_areas, true ) ); ?> />
+							<?php echo esc_html( $value ); ?>
+						</label><br/>
+						<?php
+					}
+					?>
+				</li>
+				<li><input type="submit" value="Filter"></li>
+			</ul>
+		</form>
 		<?php
+		echo $args['after_widget'];
 	}
 }
 
@@ -114,12 +134,31 @@ function my_pmpromd_multi_value_filter_sql_parts( $sql_parts, $levels, $s, $pn, 
 
 	$sql_parts['JOIN'] .= " LEFT JOIN $wpdb->usermeta um_areasofpractice ON um_areasofpractice.meta_key = 'areasofpractice' AND u.ID = um_areasofpractice.user_id ";
 
-	// Values are stored as a serialized array, so match each value inside its quotes (e.g. "Tax" won't match "Taxation").
-	$likes = array();
+	// Match whole values only (e.g. "Tax" won't match "Taxation"), whether the field is stored
+	// as a serialized array or, after a CSV import, as a single value or comma-separated list.
+	$matches = array();
 	foreach ( $areas as $area ) {
-		$likes[] = $wpdb->prepare( 'um_areasofpractice.meta_value LIKE %s', '%"' . $wpdb->esc_like( $area ) . '"%' );
+		$like      = $wpdb->esc_like( $area );
+		$matches[] = $wpdb->prepare(
+			'um_areasofpractice.meta_value = %s
+			OR um_areasofpractice.meta_value LIKE %s
+			OR um_areasofpractice.meta_value LIKE %s
+			OR um_areasofpractice.meta_value LIKE %s
+			OR um_areasofpractice.meta_value LIKE %s
+			OR um_areasofpractice.meta_value LIKE %s
+			OR um_areasofpractice.meta_value LIKE %s',
+			$area,
+			'%"' . $like . '"%',
+			$like . ',%',
+			'%,' . $like,
+			'%, ' . $like,
+			'%,' . $like . ',%',
+			'%, ' . $like . ',%'
+		);
 	}
-	$sql_parts['WHERE'] .= ' AND ( ' . implode( ' OR ', $likes ) . ' ) ';
+
+	// Strip the placeholder token prepare() puts in place of %, which changes on every request and would break the directory's query cache.
+	$sql_parts['WHERE'] .= $wpdb->remove_placeholder_escape( ' AND ( ' . implode( ' OR ', $matches ) . ' ) ' );
 
 	return $sql_parts;
 }
