@@ -3,8 +3,8 @@
  * Send a different checkout confirmation email for specific membership levels.
  *
  * Adds a "Checkout - Custom Level" template to Memberships > Settings > Email Templates.
- * Members who check out for a level in $custom_email_level_ids get that email
- * in place of the default checkout email. All other levels are unchanged.
+ * Members who check out for a level set in my_pmpro_custom_checkout_email_level_ids()
+ * get that email in place of the default checkout email. All other levels are unchanged.
  * Admins still get the standard admin checkout notice for these levels.
  * Requires Paid Memberships Pro 3.9.1 or higher.
  *
