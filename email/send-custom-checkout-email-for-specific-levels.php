@@ -4,8 +4,13 @@
  *
  * Adds a "Checkout - Custom Level" template to Memberships > Settings > Email Templates.
  * Members who check out for a level in $custom_email_level_ids get that email
- * in place of the default checkout email. All other levels, and the admin
- * checkout emails, are unchanged. Requires Paid Memberships Pro 3.9.1 or higher.
+ * in place of the default checkout email. All other levels are unchanged.
+ * Admins still get the standard admin checkout notice for these levels.
+ * Requires Paid Memberships Pro 3.9.1 or higher.
+ *
+ * Keep the default Checkout - Paid, Free, and Check emails enabled. Disabling
+ * one also stops the custom email for that checkout type. If you disable the
+ * Checkout - Custom Level email, these levels get the default checkout email.
  *
  * title: Send a Custom Checkout Email for Specific Membership Levels
  * layout: snippet
@@ -118,7 +123,7 @@ function my_pmpro_register_custom_checkout_email_template( $email_templates ) {
  *
  * @param bool       $send  Whether to send the default email.
  * @param PMProEmail $email The default checkout email.
- * @return bool False to stop the default email after sending the custom one.
+ * @return bool False to stop the default email after the custom one sends.
  */
 function my_pmpro_send_custom_checkout_email( $send, $email ) {
 	if ( ! $send || ! class_exists( 'My_PMPro_Email_Template_Checkout_Custom_Level' ) ) {
@@ -142,9 +147,11 @@ function my_pmpro_send_custom_checkout_email( $send, $email ) {
 		return $send;
 	}
 
-	// Send the custom email, then stop the default one.
+	// Send the custom email. If it doesn't send, fall back to the default one.
 	$custom_email = new My_PMPro_Email_Template_Checkout_Custom_Level( $user, $order );
-	$custom_email->send();
+	if ( ! $custom_email->send() ) {
+		return $send;
+	}
 
 	return false;
 }
