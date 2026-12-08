@@ -1,7 +1,7 @@
 <?php
 /**
  * Add a "Membership Level" column to the event registrations CSV export.
- * Applies to the built-in events module in the Events for Members-Only Add On (v2.0+), exported from Memberships > Events > Registrations.
+ * Applies to the built-in events module in the Events for Members-Only Add On (v2.0+), exported from Events > Registrations.
  * Members with more than one level get every level name, separated by commas.
  *
  * title: Add Membership Level to the Event Registrations CSV Export

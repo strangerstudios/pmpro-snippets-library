@@ -2,7 +2,7 @@
 /**
  * Email the site admin when an event fills up.
  * Applies to the built-in events module in the Events for Members-Only Add On (v2.0+), for events with a capacity set.
- * The email goes out once, when the registration that takes the last seat comes in.
+ * The email goes out each time the last open seat is taken.
  *
  * title: Email the Admin When an Event Is Full
  * layout: snippet
