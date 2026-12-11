@@ -18,7 +18,8 @@
  */
 function my_pmpro_bulk_assign_levels_to_posts(){
 
-	if ( isset( $_REQUEST['assign_levels_posts'] ) ) {
+	// Only admins can run this.
+	if ( isset( $_REQUEST['assign_levels_posts'] ) && current_user_can( 'manage_options' ) ) {
 		global $wpdb;
 
 		$levels = array( 1, 2 ); //Assign these levels to each post. Will override exsising restrictions.
