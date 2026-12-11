@@ -25,9 +25,10 @@ function my_template_redirect_lock_entire_site(){
 		pmpro_getOption( 'account_page_id' ), 
 		pmpro_getOption( 'levels_page_id' ), 
 		pmpro_getOption( 'checkout_page_id' ), 
-		pmpro_getOption( 'confirmation_page_id' )
+		pmpro_getOption( 'confirmation_page_id' ),
+		pmpro_getOption( 'login_page_id' )
     );
-	if ( is_home() || is_page( $okay_pages ) || strpos( $_SERVER['REQUEST_URI'], "login" ) ) {
+	if ( is_home() || is_page( $okay_pages ) ) {
 		return;
 	}
 	
