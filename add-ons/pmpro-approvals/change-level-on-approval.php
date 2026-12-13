@@ -6,7 +6,7 @@
  * layout: snippet
  * collection: add-ons
  * category: pmpro-approvals
- * link: TBD
+ * link: https://www.paidmembershipspro.com/move-approved-members-new-membership-level/
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
@@ -60,7 +60,7 @@ function my_pmpro_change_level_if_approved( $user_id, $level_id ) {
 			if ( ! empty( $previous_subscription ) ) {
 				$previous_subscription->set( 'membership_level_id', $new_level_id );
 				if ( ! $previous_subscription->save() ) {
-					error_log( sprintf( 'PMPro: Failed to update subscription %d to level %d for user %d.', $previous_subscription->get( 'id' ), $new_level_id, $user_id ) );
+					error_log( sprintf( 'PMPro: Failed to update subscription %d to level %d for user %d.', $previous_subscription->get_id(), $new_level_id, $user_id ) );
 				}
 			}
 		}
