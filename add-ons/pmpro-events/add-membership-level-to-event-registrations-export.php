@@ -8,7 +8,7 @@
  * layout: snippet
  * collection: add-ons
  * category: events, export, csv
- * link: TBD
+ * link: https://www.paidmembershipspro.com/add-membership-level-events-registrations-csv/
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
