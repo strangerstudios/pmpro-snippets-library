@@ -10,6 +10,7 @@
  * 
  * You will need to adjust the $levels to your desired levels as well as select your desired $post_type.
  * Once added to your site add the following to the end of your URL in order to run the script `/wp-admin/?assign_levels_posts=true`
+ * This recipe only needs to run once. Remove it from your site after you have used it.
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
