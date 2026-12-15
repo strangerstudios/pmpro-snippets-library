@@ -14,6 +14,9 @@
  * - An option in a "How will you pay?" dropdown at checkout and on the member's profile.
  * - A conditional HTML field that shows that method's instructions when it is selected.
  *
+ * At checkout, the dropdown only shows for paid levels when Pay by Check is the chosen gateway.
+ * On levels set to "Pay by Check or default gateway", it's hidden while the member has the default gateway selected.
+ *
  * The chosen method's instructions are added after the general payment instructions
  * (Memberships > Settings > Payment Gateway) on the confirmation page, the single order page,
  * and in the checkout and Pay by Check emails. Keep the general instructions generic, such as
@@ -132,23 +135,63 @@ function my_pmpro_require_offline_payment_method( $continue ) {
 add_filter( 'pmpro_checkout_checks', 'my_pmpro_require_offline_payment_method' );
 
 /**
- * Save the chosen payment method to the order.
+ * Show the payment method fields at checkout only for paid levels when Pay by Check is the chosen gateway.
  *
- * @param int         $user_id The user ID.
- * @param MemberOrder $order   The checkout order.
+ * The select is disabled while hidden so it isn't saved to the member's profile.
  */
-function my_pmpro_save_offline_payment_method_to_order( $user_id, $order ) {
+function my_pmpro_toggle_offline_payment_method_fields_js() {
+	$script = "
+		function my_pmpro_toggle_offline_payment_method() {
+			var show = ! pmpropbc_isLevelFree() && ( pmpropbc_isCheckGatewayChosen() || 'check' === pmpropbc.gateway );
+			jQuery( '#pmpro_form_fieldset-offline_payment_method' ).toggle( show );
+			jQuery( '#offline_payment_method' ).prop( 'disabled', ! show );
+		}
+		jQuery( function() {
+			my_pmpro_toggle_offline_payment_method();
+			jQuery( 'input[name=gateway]' ).on( 'click change keyup', my_pmpro_toggle_offline_payment_method );
+		} );
+	";
+	wp_add_inline_script( 'pmpro-pay-by-check', $script );
+}
+add_action( 'wp_enqueue_scripts', 'my_pmpro_toggle_offline_payment_method_fields_js', 20 );
+
+/**
+ * Re-check the payment method fields after a discount code is applied.
+ */
+function my_pmpro_toggle_offline_payment_method_after_discount_code() {
+	?>
+	if ( typeof my_pmpro_toggle_offline_payment_method === 'function' ) {
+		my_pmpro_toggle_offline_payment_method();
+	}
+	<?php
+}
+add_action( 'pmpro_applydiscountcode_return_js', 'my_pmpro_toggle_offline_payment_method_after_discount_code' );
+
+/**
+ * Save the chosen payment method to the order and the member's profile when the checkout order is created.
+ *
+ * Pay by Check sends its pending emails and redirects to the confirmation page before pmpro_after_checkout runs,
+ * so the method is saved as soon as the order is added.
+ *
+ * @param MemberOrder $order The order that was added.
+ */
+function my_pmpro_save_offline_payment_method_to_order( $order ) {
 	if ( empty( $order->id ) || 'check' !== $order->gateway || ! isset( $_REQUEST['offline_payment_method'] ) ) {
 		return;
 	}
 
 	$methods = my_pmpro_offline_payment_methods();
 	$chosen  = sanitize_key( wp_unslash( $_REQUEST['offline_payment_method'] ) );
-	if ( ! empty( $methods[ $chosen ] ) ) {
-		update_pmpro_membership_order_meta( $order->id, 'offline_payment_method', $chosen );
+	if ( empty( $methods[ $chosen ] ) ) {
+		return;
+	}
+
+	update_pmpro_membership_order_meta( $order->id, 'offline_payment_method', $chosen );
+	if ( ! empty( $order->user_id ) ) {
+		update_user_meta( $order->user_id, 'offline_payment_method', $chosen );
 	}
 }
-add_action( 'pmpro_after_checkout', 'my_pmpro_save_offline_payment_method_to_order', 5, 2 );
+add_action( 'pmpro_added_order', 'my_pmpro_save_offline_payment_method_to_order' );
 
 /**
  * Get the payment method for an order.
