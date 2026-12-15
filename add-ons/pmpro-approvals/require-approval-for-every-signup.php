@@ -2,9 +2,11 @@
 /**
  * Require Approval for Every Signup
  * 
- * This recipe forces every checkout to require approval.
+ * Set members back to pending approval every time they check out for a level
+ * that requires approval, even if they were approved for that level before.
+ * Levels that don't require approval are not affected.
  *
- * Requires the Approvals Add On to be active for this to work.
+ * Requires the Approval Process for Membership Add On to be active.
  *
  * title: Require Approval for Every Signup
  * layout: snippet
