@@ -12,16 +12,8 @@
  * or using the Code Snippets plugin available for free in the WordPress repository.
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
- *
- * @param bool $dont_track Whether tracking is already being stopped for this page load.
- * @return bool True to stop tracking, false to track as usual.
  */
-function my_custom_pmproga4_dont_track_by_role( $dont_track ) {
-	// Respect another filter that has already stopped tracking.
-	if ( $dont_track ) {
-		return $dont_track;
-	}
-
+function my_custom_pmproga4_dont_track_by_role() {
 	// The roles to hide. Change this line to add other named roles.
 	$roles_to_hide = array( 'editor', 'author' );
 
