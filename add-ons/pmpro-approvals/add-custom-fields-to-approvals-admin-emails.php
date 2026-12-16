@@ -25,12 +25,14 @@
  */
 function my_pmpro_add_user_fields_to_approvals_admin_emails( $data, $member, $admin ) {
 	// The names of the User Fields to add. Each one becomes a variable with the same name.
+	// In the email, use {{ company }} (or !!company!! on PMPro versions before 3.7).
 	$field_names = array( 'company', 'job_title' );
 
 	foreach ( $field_names as $field_name ) {
 		$value = get_user_meta( $member->ID, $field_name, true );
 
 		// Checkbox groups and multi-select fields are saved as a list of values.
+		// Option values are saved, not their labels.
 		if ( is_array( $value ) ) {
 			$value = implode( ', ', $value );
 		}
