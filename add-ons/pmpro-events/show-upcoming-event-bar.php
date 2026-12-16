@@ -14,7 +14,7 @@
  * Page caching: the page holds the next few events and their times, and the visitor's browser decides what to show.
  * Don't serve pages cached for logged-in members to other visitors, since they can include members-only events.
  *
- * Give each timed event an end time. Without one, the bar may disappear as soon as the event starts.
+ * Give each event an end date, and an end time unless it lasts all day. Without one, the bar may disappear as soon as the event starts.
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
