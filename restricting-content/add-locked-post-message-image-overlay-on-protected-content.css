@@ -1,0 +1,74 @@
+/**
+ * Styles for the locked post message image overlay.
+ * Use this with the PHP in add-locked-post-message-image-overlay-on-protected-content.php.
+ *
+ * title: Add Locked Post Message Image Overlay On Protected Content (CSS)
+ * layout: snippet
+ * collection: restricting-content
+ * category: css, content, restriction, non-member
+ * link: https://www.paidmembershipspro.com/locked-post-message-image-overlay/
+ *
+ * This custom CSS can be placed in a stylesheet for PMPro Customizations,
+ * in your child theme's style.css file, or in the Site Editor or Customizer.
+ * Do not place custom CSS in any file in a theme that gets regularly updated
+ * or you will lose your code.
+ */
+
+/* The wrapper around the featured image. */
+.pmpro_protected_post_featured_image {
+	position: relative;
+	overflow: hidden;
+}
+
+/* Blur the image and remove its color. */
+.pmpro_protected_post_featured_image img {
+	filter: grayscale(1) blur(5px);
+}
+
+/* The dark layer that sits on top of the image. */
+.pmpro_protected_post_blur_mask {
+	align-items: center;
+	background: rgba(0, 0, 0, 0.6);
+	box-sizing: border-box;
+	color: #fff;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	justify-content: center;
+	left: 0;
+	padding: 10px;
+	position: absolute;
+	text-align: center;
+	top: 0;
+	width: 100%;
+	z-index: 1;
+}
+
+/* The message text. */
+.pmpro_protected_post_blur_mask p {
+	color: inherit;
+	line-height: 1.4;
+	margin: 5px 0;
+}
+
+/* More space between the message and the button on single posts. */
+.single .pmpro_protected_post_blur_mask p {
+	margin: 15px 0;
+}
+
+/* The lock icon. */
+.pmpro_protected_post_lock_icon {
+	display: inline-block;
+	height: 24px;
+	width: 24px;
+}
+
+/* The Join Now button. */
+.pmpro_protected_post_blur_mask a.pmpro_protected_post_button {
+	background-color: #fff;
+	border-radius: 25px;
+	color: #000;
+	display: inline-block;
+	padding: 5px 30px;
+	text-decoration: none;
+}
