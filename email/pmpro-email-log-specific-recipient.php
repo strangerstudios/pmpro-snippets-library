@@ -1,7 +1,7 @@
 <?php
 /**
  * Restrict PMPro email logging to specific recipient addresses.
- * Only emails sent to the specified addresses will be recorded in the log.
+ * Only PMPro emails sent to the specified addresses will be recorded in the log.
  * Useful for auditing or debugging specific members' communications.
  *
  * title: Log Emails for Specific Recipients in the PMPro Email Log
@@ -23,6 +23,12 @@ function my_pmpro_log_specific_recipients( $should_log, $email_data ) {
 		'test@example.com',
 	);
 
-	return in_array( $email_data['email_to'], $recipients, true );
+	// Don't log emails sent to anyone else.
+	if ( ! in_array( $email_data['email_to'], $recipients, true ) ) {
+		return false;
+	}
+
+	// Keep the default so that non-PMPro emails, such as password resets, are not logged.
+	return $should_log;
 }
 add_filter( 'pmpro_should_log_email', 'my_pmpro_log_specific_recipients', 10, 2 );
