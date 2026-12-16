@@ -25,7 +25,7 @@
  */
 function my_pmpro_add_user_fields_to_approvals_admin_emails( $data, $member, $admin ) {
 	// The names of the User Fields to add. Each one becomes a variable with the same name.
-	// In the email, use {{ company }} (or !!company!! on PMPro versions before 3.7).
+	// In the email, use the field name in curly braces, like {{ company }}.
 	$field_names = array( 'company', 'job_title' );
 
 	foreach ( $field_names as $field_name ) {
