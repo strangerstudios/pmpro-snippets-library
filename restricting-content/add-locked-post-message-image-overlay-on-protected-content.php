@@ -26,8 +26,9 @@
  * @return string The original or wrapped thumbnail HTML.
  */
 function my_pmpro_protected_post_custom_post_thumbnail_html( $html, $post_id, $post_thumbnail_id, $size, $attr ) {
-	// Leave the admin, feeds, and posts without a featured image alone.
-	if ( is_admin() || is_feed() || empty( $html ) ) {
+	// Leave admin screens, feeds, and posts without a featured image alone.
+	// Front-end AJAX requests (load more, infinite scroll) still get the overlay.
+	if ( ( is_admin() && ! wp_doing_ajax() ) || is_feed() || empty( $html ) ) {
 		return $html;
 	}
 
