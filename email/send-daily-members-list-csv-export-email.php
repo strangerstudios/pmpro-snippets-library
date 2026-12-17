@@ -49,6 +49,21 @@ function my_pmpro_daily_csv_emailer() {
 }
 
 /**
+ * Prefix formula-like values with a single quote so that spreadsheet apps
+ * don't run member-controlled data, like a name, as a formula.
+ *
+ * @param mixed $value The value to escape.
+ * @return string The escaped value.
+ */
+function my_pmpro_daily_csv_escape( $value ) {
+	$value = (string) $value;
+	if ( ! is_numeric( $value ) && preg_match( '/^[=+\-@\t\r]/', $value ) ) {
+		$value = "'" . $value;
+	}
+	return $value;
+}
+
+/**
  * Generate a members CSV for a given level and email it as an attachment.
  * Empty levels still send a short notice with no attachment.
  *
@@ -144,7 +159,11 @@ function my_pmpro_generate_and_email_csv( $level_id, $email_to ) {
 			// Filter to match any custom column additions.
 			$row = apply_filters( 'my_pmpro_daily_csv_row', $row, $member, $level_id );
 
-			fputcsv( $handle, array_values( $row ), ',', '"', '\\' );
+			// Escape values, including any added by the filter above, before writing them.
+			$row = array_map( 'my_pmpro_daily_csv_escape', array_values( $row ) );
+
+			// An empty escape character makes fputcsv() double every quote in a value.
+			fputcsv( $handle, $row, ',', '"', '' );
 		}
 
 		fclose( $handle );
