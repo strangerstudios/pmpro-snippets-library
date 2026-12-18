@@ -6,7 +6,7 @@
  * layout: snippet-example
  * collection: email
  * category: emails
- * link: TBD
+ * link: https://www.paidmembershipspro.com/change-password-reset-email-membership-site/
  *
  * This recipe uses a core WordPress filter. Keep wp-login.php in the reset link:
  * Paid Memberships Pro swaps in your Log In page when the reset is requested there.
