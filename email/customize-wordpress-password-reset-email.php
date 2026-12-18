@@ -3,7 +3,7 @@
  * Customize the WordPress password reset email sent to users.
  *
  * title: Customize the WordPress Password Reset Email
- * layout: snippet-example
+ * layout: snippet
  * collection: email
  * category: emails
  * link: https://www.paidmembershipspro.com/change-password-reset-email-membership-site/
