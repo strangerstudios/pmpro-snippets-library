@@ -4,6 +4,7 @@
  * 
  * Extra feeds format:
  * $feeds["Label"] = Feed URL
+ * Use plain feed URLs. The Add On adds each member's authentication to them.
  *
  * title: Create your own member RSS feed
  * layout: snippet
@@ -18,14 +19,13 @@
  */
 
 function my_pmpromrss_feeds( $feeds ) {
-    // Recent posts by current user.
-    global $current_user;
-    $feeds['My Recent Posts'] = pmpromrss_url( home_url( '/author/' . $current_user->user_login . '/feed/' ) );
+	// Recent posts by the current user.
+	global $current_user;
+	$feeds['My Recent Posts'] = home_url( '/author/' . $current_user->user_login . '/feed/' );
 
-    // Recent posts from "members" category.
-    $feeds['Members Feed'] = pmpromrss_url( home_url( '/category/members/feed' ) );
+	// Recent posts from the "members" category.
+	$feeds['Members Feed'] = home_url( '/category/members/feed/' );
 
-    return $feeds;
-
+	return $feeds;
 }
-add_action('pmpromrss_feeds', 'my_pmpromrss_feeds');
+add_filter( 'pmpromrss_feeds', 'my_pmpromrss_feeds' );
