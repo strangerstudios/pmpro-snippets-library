@@ -8,7 +8,8 @@
  * category: emails
  * link: TBD
  *
- * This recipe uses a core WordPress filter and is not specific to Paid Memberships Pro.
+ * This recipe uses a core WordPress filter. Keep wp-login.php in the reset link:
+ * Paid Memberships Pro swaps in your Log In page when the reset is requested there.
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
@@ -22,8 +23,7 @@
  * Update the text assigned to the $message variable to customize
  * the content of the password reset email.
  * Keep the $reset_link variable in the message so users can access their
- * password reset link. Leave wp-login.php in the link: Paid Memberships Pro
- * swaps it for your Log In page when the reset was requested there.
+ * password reset link.
  *
  * @param string  $message    Default email message.
  * @param string  $key        The password reset key.
