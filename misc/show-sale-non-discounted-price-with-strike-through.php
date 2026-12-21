@@ -36,7 +36,7 @@ function my_pmpro_level_cost_text_sale_strikethrough( $text, $level, $tags, $sho
 	if ( 2 === (int) $level->id ) {
 		$regular_price       = pmpro_formatPrice( 97 );
 		$sale_price          = pmpro_formatPrice( 47 );
-		$strikethrough_price = '<span style="text-decoration: line-through">' . $regular_price . '</span> ' . $sale_price;
+		$strikethrough_price = '<strike>' . $regular_price . '</strike> ' . $sale_price;
 		$text                = str_replace( $sale_price, $strikethrough_price, $text );
 	}
 
