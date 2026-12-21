@@ -1,15 +1,14 @@
 <?php
 /**
- * Show non-discounted price with strike through.
+ * Show the regular price with strikethrough style next to a level's sale price.
  *
- * Edit the membership level to use the discounted price.
- * This specifically changes occurrences of $47 to ~$97~ $47.
- * You will need to adjust for your specific prices.
+ * Set the level's price to the sale price, then update the level ID and prices below.
+ * This changes $47.00 to ~$97.00~ $47.00 in the level cost text.
  *
- * title: Run a “Sale” on Your Membership Site and Show the Regular Price with Strikethrough Style.
+ * title: Run a Sale on Your Membership Site and Show the Regular Price with Strikethrough Style
  * layout: snippet
  * collection: misc
- * category:  level-cost-text,frontend-pages
+ * category: level-cost-text, frontend-pages
  * link: https://www.paidmembershipspro.com/run-sale-membership-site-show-regular-price-strikethrough-style/
  *
  * You can add this recipe to your site by creating a custom plugin
@@ -17,14 +16,24 @@
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
+
+/**
+ * Add the crossed-out regular price before the sale price in the level cost text.
+ *
+ * @param string $text  The level cost text.
+ * @param object $level The membership level object.
+ * @param bool   $tags  Whether HTML tags are allowed in the text.
+ * @param bool   $short Whether the short version of the cost text is shown.
+ * @return string The level cost text with the regular price crossed out.
+ */
 function my_pmpro_level_cost_text_sale_strikethrough( $text, $level, $tags, $short ) {
-	// Bail if we're in the WP admin.
+	// Leave the cost text alone in the WordPress admin.
 	if ( is_admin() ) {
 		return $text;
 	}
 
-	// Adjust for your specific level ID and prices.
-	if ( '2' === $level->id ) {
+	// Adjust for your level ID and prices.
+	if ( 2 === (int) $level->id ) {
 		$regular_price       = pmpro_formatPrice( 97 );
 		$sale_price          = pmpro_formatPrice( 47 );
 		$strikethrough_price = '<span style="text-decoration: line-through">' . $regular_price . '</span> ' . $sale_price;
