@@ -1,6 +1,8 @@
 <?php
 /**
  * Always send the checkout_free confirmation email in PMPro when changing a user's level in the admin dashboard.
+ * Level changes made during checkout (including gateway webhooks and marking a Pay By Check order as paid) are skipped,
+ * since checkout sends its own email. Level changes made in AJAX requests are also skipped.
  *
  * title: Send Confirmation Email When Admin Changes User's Level
  * layout: snippet
@@ -14,8 +16,13 @@
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
 function my_send_pmpro_confirmation_emails_from_dashboard( $level_id, $user_id, $cancel_level_id ) {
-	// If we're not in the dashboard, this is probably a checkout on the frontend.
-	if ( ! is_admin() ) {
+	// Skip frontend checkouts and AJAX requests (including gateway webhooks).
+	if ( ! is_admin() || wp_doing_ajax() ) {
+		return;
+	}
+
+	// Skip checkout completions (e.g. marking a Pay By Check order as paid). These send their own checkout email.
+	if ( did_action( 'pmpro_checkout_before_change_membership_level' ) ) {
 		return;
 	}
 
