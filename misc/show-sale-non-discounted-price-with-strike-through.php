@@ -22,7 +22,7 @@
  *
  * @param string $text  The level cost text.
  * @param object $level The membership level object.
- * @param bool   $tags  Whether HTML tags are allowed in the text.
+ * @param bool   $tags  Not checked, so the crossed-out price also shows in level shortcodes.
  * @param bool   $short Whether the short version of the cost text is shown.
  * @return string The level cost text with the regular price crossed out.
  */
