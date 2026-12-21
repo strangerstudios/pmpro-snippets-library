@@ -7,12 +7,11 @@
  * layout: snippet
  * collection: integration-compatibility
  * category: learndash
- * link: https://www.paidmembershipspro.com/filter-the-learndash-course-list-to-only-show-a-members-enrolled-courses/
+ * link: https://www.paidmembershipspro.com/documentation/add-on-docs/courses-for-membership-add-on/integrate-with-learndash/
+ * Status: Retired — no longer needed; use LearnDash's built-in shortcode [ld_course_list mycourses="enrolled"] instead. Kept for reference.
  *
- * You can add this recipe to your site by creating a custom plugin
- * or using the Code Snippets plugin available for free in the WordPress repository.
- * Read this companion article for step-by-step directions on either method.
- * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
+ * LearnDash can now show only the viewer's enrolled courses without custom code:
+ * [ld_course_list mycourses="enrolled"]
  */
 function my_learndash_course_list_visibility( $shortcode_atts ) {
 	// Include free and open courses in course list for all visitors.
