@@ -10,6 +10,7 @@
  * 
  * You will need to adjust the $levels to your desired levels as well as select your desired $post_type.
  * Once added to your site add the following to the end of your URL in order to run the script `/wp-admin/?assign_levels_posts=true`
+ * This recipe only needs to run once. Remove it from your site after you have used it.
  *
  * This recipe is meant to run once. After you visit the URL and confirm your posts are restricted,
  * deactivate or delete the recipe so the restrictions you set later aren't overwritten if the URL is loaded again.
@@ -21,7 +22,8 @@
  */
 function my_pmpro_bulk_assign_levels_to_posts(){
 
-	if ( isset( $_REQUEST['assign_levels_posts'] ) ) {
+	// Only admins can run this.
+	if ( isset( $_REQUEST['assign_levels_posts'] ) && current_user_can( 'manage_options' ) ) {
 		global $wpdb;
 
 		$levels = array( 1, 2 ); //Assign these levels to each post. Will override existing restrictions.

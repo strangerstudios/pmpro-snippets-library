@@ -47,17 +47,20 @@ function my_pmpro_discount_code_description_field( $edit ) {
 add_action( 'pmpro_discount_code_after_settings', 'my_pmpro_discount_code_description_field', 10, 1 );
 
 /**
- * Saves the Description field when the discount code screen is submitted.
+ * Saves the Description field when a discount code is saved.
+ *
+ * PMPro runs this hook only after it has checked the user's permission and the form's nonce.
+ *
+ * @param int $code_id The ID of the discount code that was saved.
  */
-function my_pmpro_save_discount_code_description() {
-	if ( ! isset( $_REQUEST['discount_description'], $_REQUEST['saveid'] ) ) {
+function my_pmpro_save_discount_code_description( $code_id ) {
+	if ( ! isset( $_REQUEST['discount_description'] ) ) {
 		return;
 	}
-	$save_id     = intval( $_REQUEST['saveid'] );
 	$description = sanitize_textarea_field( wp_unslash( $_REQUEST['discount_description'] ) );
-	update_option( 'discount_code_description_' . $save_id, $description );
+	update_option( 'discount_code_description_' . intval( $code_id ), $description );
 }
-add_action( 'admin_init', 'my_pmpro_save_discount_code_description' );
+add_action( 'pmpro_save_discount_code', 'my_pmpro_save_discount_code_description' );
 
 /**
  * Adds a Description column to the Discount Codes list.
