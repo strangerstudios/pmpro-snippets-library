@@ -2,6 +2,7 @@
 /**
  * Set a member price for each variation of a WooCommerce variable product, per membership level.
  * Update the $membership_prices array with your level IDs, variation IDs and prices.
+ * If the Add On's own level price or discount is lower, that lower price is used.
  * Requires the PMPro WooCommerce Integration Add On: https://www.paidmembershipspro.com/add-ons/pmpro-woocommerce/
  *
  * title: Set custom pricing for variable products per level
@@ -54,14 +55,9 @@ function my_pmpro_member_pricing_for_variations( $discount_price, $level_id, $or
 		$level_ids = wp_list_pluck( $user_levels, 'id' );
 	}
 
-	// Levels the shopper is buying with a membership product in this cart.
-	if ( apply_filters( 'pmprowoo_apply_cart_level_discounts', true, $product ) && function_exists( 'WC' ) && is_object( WC()->cart ) ) {
-		$product_levels = get_option( '_pmprowoo_product_levels', array() );
-		foreach ( WC()->cart->get_cart_contents() as $cart_item ) {
-			if ( ! empty( $product_levels[ $cart_item['product_id'] ] ) ) {
-				$level_ids[] = $product_levels[ $cart_item['product_id'] ];
-			}
-		}
+	// Levels the shopper is buying with a membership product in this cart (WooCommerce Integration 1.11+).
+	if ( apply_filters( 'pmprowoo_apply_cart_level_discounts', true, $product ) && function_exists( 'pmprowoo_get_cart_membership_levels' ) ) {
+		$level_ids = array_merge( $level_ids, array_values( pmprowoo_get_cart_membership_levels( $product->get_id() ) ) );
 	}
 
 	// Find the lowest price set for this variation across those levels.
