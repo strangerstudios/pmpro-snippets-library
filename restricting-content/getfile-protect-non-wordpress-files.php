@@ -23,6 +23,13 @@
  *
  *   rewrite ^/protected-tools/(.*)$ /index.php?pmpro_getfile=$1 last;
  *
+ * Upload the files to PMPro's restricted files folder:
+ * wp-content/uploads/pmpro-<random_string>/protected-tools/
+ * That folder blocks direct visits on Apache. On NGINX, block direct access to
+ * the pmpro-<random_string> folder too (Tools > Site Health shows whether it is
+ * protected). Don't keep the files anywhere else in uploads: they could be
+ * loaded directly from their uploads URL without the membership check.
+ *
  * Files are served INLINE so the artifact renders in the browser (and inside an
  * iframe) instead of downloading. Requires the PHP `fileinfo` extension.
  *
@@ -42,10 +49,10 @@ function my_pmpro_getfile() {
 		wp_die( esc_html__( 'This file is available to members only.', 'your-text-domain' ), '', array( 'response' => 403 ) );
 	}
 
-	// Real files live here (anywhere readable, even outside the web root). Only let
-	// trusted admins write here — a planted file (e.g. a <script> SVG) runs in members' browsers.
-	$base_dir  = trailingslashit( wp_upload_dir()['basedir'] ) . 'protected-tools';
-	$real_base = realpath( $base_dir );
+	// Real files live in PMPro's restricted files folder, which can't be visited directly.
+	// Only let trusted admins write here — a planted file (e.g. a <script> SVG) runs in members' browsers.
+	$base_dir  = untrailingslashit( pmpro_get_restricted_file_path( 'protected-tools' ) );
+	$real_base = '' === $base_dir ? false : realpath( $base_dir );
 
 	// Strip "../" style sequences so visitors can't climb out of the folder.
 	$requested = preg_replace( '#[./\\\\]{2,}#', '', wp_unslash( $_REQUEST['pmpro_getfile'] ) );
