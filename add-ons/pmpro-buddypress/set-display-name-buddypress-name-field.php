@@ -18,7 +18,8 @@
 /**
  * After checkout, set the WordPress display name to "First Last" and update the profile name fields.
  *
- * BuddyPress: saves the full name to the "Display Name" profile field.
+ * BuddyPress: saves the full name to the "Display Name" profile field, then saves the first and last
+ * name again because BuddyPress splits the full name at the first space.
  * BuddyBoss: saves the first and last name to the "First Name" and "Last Name" profile fields.
  * The BuddyBoss "Nickname" field is left alone because it only allows letters, numbers, dashes,
  * underscores, and periods.
@@ -54,7 +55,9 @@ function my_pmpro_first_last_display_name( $user_id, $morder ) {
 
 	if ( function_exists( 'bp_xprofile_firstname_field_id' ) ) {
 		// BuddyBoss: update the First Name and Last Name profile fields.
-		xprofile_set_field_data( bp_xprofile_firstname_field_id(), $user_id, $first_name );
+		if ( bp_xprofile_firstname_field_id() ) {
+			xprofile_set_field_data( bp_xprofile_firstname_field_id(), $user_id, $first_name );
+		}
 
 		if ( ! empty( $last_name ) && function_exists( 'bp_xprofile_lastname_field_id' ) && bp_xprofile_lastname_field_id() ) {
 			xprofile_set_field_data( bp_xprofile_lastname_field_id(), $user_id, $last_name );
@@ -62,6 +65,11 @@ function my_pmpro_first_last_display_name( $user_id, $morder ) {
 	} elseif ( function_exists( 'bp_xprofile_fullname_field_id' ) ) {
 		// BuddyPress: update the Display Name profile field.
 		xprofile_set_field_data( bp_xprofile_fullname_field_id(), $user_id, $display_name );
+
+		// BuddyPress then splits that name at the first space and overwrites the first and last name.
+		// Save them again so a name like "Mary Ann" stays the way the member entered it.
+		update_user_meta( $user_id, 'first_name', $first_name );
+		update_user_meta( $user_id, 'last_name', $last_name );
 	}
 }
 add_action( 'pmpro_after_checkout', 'my_pmpro_first_last_display_name', 20, 2 );
