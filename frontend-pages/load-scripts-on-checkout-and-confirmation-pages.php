@@ -2,7 +2,7 @@
 /**
  * Load scripts or styles on PMPro checkout and confirmation pages.
  *
- * title: Load Scripts or Styles to the PMPro Pages of your Membership Site
+ * title: Add Tracking Scripts to PMPro Checkout and Confirmation Pages
  * layout: snippet
  * collection: frontend-pages
  * category: content
