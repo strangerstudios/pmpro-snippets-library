@@ -1,43 +1,67 @@
 <?php
 /**
- * Set the "Name" field for BuddyPress Extended Profile field and the WordPress Display Name at Membership Checkout
- * 
- * title: Set Display Name for BuddyPress Profile "Name" Field and WP Display Name
- * layout: snippet-example
+ * Set the member's display name from their first and last name at membership checkout,
+ * and fill in the matching BuddyPress or BuddyBoss profile fields.
+ *
+ * title: Set Display Name for BuddyPress or BuddyBoss Profile at Membership Checkout
+ * layout: snippet
  * collection: pmpro-buddypress
  * category: buddypress, buddyboss
  * link: https://www.paidmembershipspro.com/set-display-name-for-buddypress-profile-at-membership-checkout/
- * 
+ *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
  * Read this companion article for step-by-step directions on either method.
  * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
  */
-function my_pmpro_first_last_display_name( $user_id, $morder ) {
-	// Get user's first and last name.
-	$first_name = get_user_meta( $user_id, 'first_name', true );
-	$last_name  = get_user_meta( $user_id, 'last_name', true );
 
-	if ( ! empty( $first_name ) && ! empty( $last_name ) ) {
-		$display_name = trim( $first_name . ' ' . $last_name );
-	} elseif ( ! empty( $first_name ) ) {
-		$display_name = trim( $first_name );
+/**
+ * After checkout, set the WordPress display name to "First Last" and update the profile name fields.
+ *
+ * BuddyPress: saves the full name to the "Display Name" profile field.
+ * BuddyBoss: saves the first and last name to the "First Name" and "Last Name" profile fields.
+ * The BuddyBoss "Nickname" field is left alone because it only allows letters, numbers, dashes,
+ * underscores, and periods.
+ *
+ * @param int         $user_id The ID of the user who checked out.
+ * @param MemberOrder $morder  The checkout order.
+ * @return void
+ */
+function my_pmpro_first_last_display_name( $user_id, $morder ) {
+	// Get the user's first and last name.
+	$first_name = trim( (string) get_user_meta( $user_id, 'first_name', true ) );
+	$last_name  = trim( (string) get_user_meta( $user_id, 'last_name', true ) );
+
+	// Stop if there is no first name to work with.
+	if ( empty( $first_name ) ) {
+		return;
 	}
 
-	if ( ! empty( $display_name ) ) {
-		// Should set "display_name" as well as the BuddyPress Profile field name.
-		$args = array(
+	$display_name = trim( $first_name . ' ' . $last_name );
+
+	// Update the WordPress display name.
+	wp_update_user(
+		array(
 			'ID'           => $user_id,
 			'display_name' => $display_name,
-		);
+		)
+	);
 
-		// Update WP user display name.
-		wp_update_user( $args );
+	// Stop here if the Extended Profiles (xProfile) component is not active.
+	if ( ! function_exists( 'xprofile_set_field_data' ) ) {
+		return;
+	}
 
-		// Update the 'Name' xprofile Field (field ID 1).
-		if ( function_exists( 'xprofile_set_field_data' ) ) {
-			xprofile_set_field_data( 1, $user_id, $display_name );
+	if ( function_exists( 'bp_xprofile_firstname_field_id' ) ) {
+		// BuddyBoss: update the First Name and Last Name profile fields.
+		xprofile_set_field_data( bp_xprofile_firstname_field_id(), $user_id, $first_name );
+
+		if ( ! empty( $last_name ) && function_exists( 'bp_xprofile_lastname_field_id' ) && bp_xprofile_lastname_field_id() ) {
+			xprofile_set_field_data( bp_xprofile_lastname_field_id(), $user_id, $last_name );
 		}
+	} elseif ( function_exists( 'bp_xprofile_fullname_field_id' ) ) {
+		// BuddyPress: update the Display Name profile field.
+		xprofile_set_field_data( bp_xprofile_fullname_field_id(), $user_id, $display_name );
 	}
 }
 add_action( 'pmpro_after_checkout', 'my_pmpro_first_last_display_name', 20, 2 );
