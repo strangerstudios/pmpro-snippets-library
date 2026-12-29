@@ -2,9 +2,9 @@
 /**
  * Add an order meta field for "Refund Reason" so admin can track
  * why people are asking for a refund.
- * Configure lines 30-37 to assign points based on membership level ID.
+ * Edit the refund reasons on lines 32-37.
  *
- * title: Add a Refund Reason Order Meta Fields for Admins
+ * title: Add a Refund Reason Order Meta Field for Admins
  * layout: snippet
  * collection: orders
  * category: refunds
