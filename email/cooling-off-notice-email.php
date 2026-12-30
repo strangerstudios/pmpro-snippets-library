@@ -182,7 +182,7 @@ function my_pmpro_cooling_off_load_email_template() {
 		}
 	}
 }
-add_action( 'init', 'my_pmpro_cooling_off_load_email_template' );
+add_action( 'init', 'my_pmpro_cooling_off_load_email_template', 5 );
 
 /**
  * Add the Cooling-Off Notice to the list of PMPro email templates.
