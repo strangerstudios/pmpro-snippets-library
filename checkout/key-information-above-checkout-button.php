@@ -5,13 +5,13 @@
  * Adds a "Key Information at Checkout" field to the Edit Membership Level screen
  * (under Other Settings). Whatever you enter there appears in a box directly
  * above the checkout button for that level. Leave it empty to show nothing.
- *
  * It also changes the checkout button label to make it clear the member is agreeing to pay.
  *
  * title: Show key subscription information above the checkout button
  * layout: snippet
  * collection: checkout
  * category: checkout, renewals
+ * link: https://www.paidmembershipspro.com/key-information-checkout/
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.

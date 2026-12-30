@@ -6,13 +6,13 @@
  * Under the UK subscription rules, these renewals start a 14-day renewal
  * cooling-off period, and the member must get a separate notice about it.
  *
- * This recipe adds a "Cooling-Off Notice" email template. Edit its subject and
- * body under Memberships > Settings > Email Templates.
+ * This recipe adds a "Cooling-Off Notice" email template. Edit it under Memberships > Settings > Email Templates.
  *
  * title: Send a cooling-off notice email after a trial or annual renewal
  * layout: snippet
  * collection: email
  * category: emails, renewals
+ * link: https://www.paidmembershipspro.com/cooling-off-notice-email/
  *
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
