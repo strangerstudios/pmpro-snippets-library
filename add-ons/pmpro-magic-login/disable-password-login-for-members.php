@@ -61,35 +61,75 @@ function my_pmpro_ml_block_password_login( $user, $username, $password ) {
 add_filter( 'authenticate', 'my_pmpro_ml_block_password_login', 99, 3 );
 
 /**
- * Show the error on the PMPro frontend login page.
+ * Get the message to show on the PMPro login page, if any.
  *
- * PMPro sends failed logins back to the login page with the error code
- * in the URL, so we turn our code into a message there.
+ * PMPro sends failed logins and password reset requests back to its
+ * login page with the error code in the URL. PMPro has no message for
+ * these two codes, so we supply them.
+ *
+ * @return string The message, or an empty string.
+ */
+function my_pmpro_ml_get_login_page_message() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: only chooses which message to show.
+	if ( isset( $_GET['action'] ) && 'pmpro_ml_password_disabled' === $_GET['action'] ) {
+		return esc_html__( 'Password login is turned off. Enter your username or email address and click "Email Me a Login Link" instead.', 'pmpro-snippets-library' );
+	}
+
+	$errors = '';
+	if ( isset( $_GET['errors'] ) ) {
+		$errors = sanitize_text_field( wp_unslash( $_GET['errors'] ) );
+	} elseif ( isset( $_GET['error'] ) ) {
+		$errors = sanitize_text_field( wp_unslash( $_GET['error'] ) );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	if ( in_array( 'no_password_reset', explode( ',', $errors ), true ) ) {
+		return esc_html__( 'Password reset is turned off. Use "Email Me a Login Link" on the login page instead.', 'pmpro-snippets-library' );
+	}
+
+	return '';
+}
+
+/**
+ * Show our messages on the PMPro login page.
  *
  * @param string $message The message to show above the login form.
  * @return string The message.
  */
-function my_pmpro_ml_password_disabled_message( $message ) {
-	if ( isset( $_GET['action'] ) && 'pmpro_ml_password_disabled' === $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$message = esc_html__( 'Password login is turned off. Enter your username or email address and click "Email Me a Login Link" instead.', 'pmpro-snippets-library' );
-	}
-	return $message;
+function my_pmpro_ml_login_page_message( $message ) {
+	$ml_message = my_pmpro_ml_get_login_page_message();
+	return $ml_message ? $ml_message : $message;
 }
-add_filter( 'pmpro_login_forms_handler_message', 'my_pmpro_ml_password_disabled_message' );
+add_filter( 'pmpro_login_forms_handler_message', 'my_pmpro_ml_login_page_message' );
 
 /**
- * Show that message as an error.
+ * Show our messages as errors.
  *
  * @param string $msgt The message type.
  * @return string The message type.
  */
-function my_pmpro_ml_password_disabled_message_type( $msgt ) {
-	if ( isset( $_GET['action'] ) && 'pmpro_ml_password_disabled' === $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$msgt = 'pmpro_error';
-	}
-	return $msgt;
+function my_pmpro_ml_login_page_message_type( $msgt ) {
+	return my_pmpro_ml_get_login_page_message() ? 'pmpro_error' : $msgt;
 }
-add_filter( 'pmpro_login_forms_handler_msgt', 'my_pmpro_ml_password_disabled_message_type' );
+add_filter( 'pmpro_login_forms_handler_msgt', 'my_pmpro_ml_login_page_message_type' );
+
+/**
+ * Don't count blocked member password logins toward PMPro's Spam Protection lockout.
+ *
+ * A member password login can never succeed with this recipe, so counting it
+ * would only risk locking out everyone on that IP address, administrators included.
+ * Failed administrator logins are still counted.
+ *
+ * @param string        $username The username or email entered.
+ * @param WP_Error|null $error    The login error.
+ * @return void
+ */
+function my_pmpro_ml_skip_spam_tracking( $username, $error = null ) {
+	if ( is_wp_error( $error ) && 'pmpro_ml_password_disabled' === $error->get_error_code() ) {
+		remove_action( 'wp_login_failed', 'pmpro_track_login_spam', 9 );
+	}
+}
+add_action( 'wp_login_failed', 'my_pmpro_ml_skip_spam_tracking', 8, 2 );
 
 /**
  * Members can't use a password, so don't let them reset one.
