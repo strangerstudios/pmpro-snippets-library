@@ -69,6 +69,11 @@ add_filter( 'pmpro_checkout_level', 'my_pmpro_remove_trial_checkout_level', 5 );
 
 // Show existing members the regular price on the levels page and at checkout.
 function my_pmpro_remove_trial_level_cost_text( $cost, $level, $tags = true, $short = false ) {
+	// Show admins the level's own settings in the WordPress dashboard.
+	if ( is_admin() && ! wp_doing_ajax() ) {
+		return $cost;
+	}
+
 	// Leave existing memberships on the Membership Account page alone.
 	if ( property_exists( $level, 'startdate' ) ) {
 		return $cost;
@@ -92,7 +97,8 @@ function my_pmpro_remove_trial_level_cost_text( $cost, $level, $tags = true, $sh
 
 	return pmpro_getLevelCost( $regular_level, $tags, $short );
 }
-add_filter( 'pmpro_level_cost_text', 'my_pmpro_remove_trial_level_cost_text', 15, 4 );
+// Runs last because pmpro_getLevelCost() above already applies the other price text filters.
+add_filter( 'pmpro_level_cost_text', 'my_pmpro_remove_trial_level_cost_text', 999, 4 );
 
 // Flag the order when the trial was removed.
 function my_pmpro_remove_trial_flag_order( $user_id, $order ) {
