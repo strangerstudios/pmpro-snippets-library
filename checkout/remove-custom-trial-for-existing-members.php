@@ -2,11 +2,12 @@
 /**
  * Remove custom trial for existing members (when existing member changes levels/renews)
  * 
- * title: Remove custom trial for existing memebrs.
+ * title: Remove custom trial for existing members.
  * layout: snippet
  * collection: checkout
  * category: membership-levels, trial
  * link: https://www.paidmembershipspro.com/remove-trial-period-for-existing-members/
+ * Status: Retired — only for levels that use the Custom Trial setting. The recipe post now covers trials set with First Recurring Payment (remove-trial-for-existing-members.php). Kept for reference.
  * 
  * You can add this recipe to your site by creating a custom plugin
  * or using the Code Snippets plugin available for free in the WordPress repository.
