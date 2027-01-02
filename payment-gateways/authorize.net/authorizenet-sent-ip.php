@@ -6,12 +6,8 @@
  * layout: snippet
  * collection: payment-gateways, authorize.net
  * category: IP, anti-fraud
- * link: https://www.paidmembershipspro.com/send-user-ip-address-authorize-net-fraud-detection/
- *
- * You can add this recipe to your site by creating a custom plugin
- * or using the Code Snippets plugin available for free in the WordPress repository.
- * Read this companion article for step-by-step directions on either method.
- * https://www.paidmembershipspro.com/create-a-plugin-for-pmpro-customizations/
+ * link: https://www.paidmembershipspro.com/gateway/authorize-net/
+ * Status: Retired — recipe post retired; PMPro's Authorize.net integration is deprecated. Switch to a supported gateway. Kept for reference.
  */
 
 function my_pmpro_authorizenet_post_values_send_ip( $post_values ) {
