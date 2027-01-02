@@ -12,8 +12,8 @@
  * layout: snippet
  * collection: add-ons, pmpro-subscription-delays
  * category: custom-fields
- * link: https://www.paidmembershipspro.com/subscription-delay-one-time-credit-card-required-trial/
- * Status: Retired — does not work with PMPro 3.9+; use the One-Time Free Trial That Requires a Credit Card recipe instead.
+ * link: https://www.paidmembershipspro.com/remove-trial-period-for-existing-members/
+ * Status: Retired — does not work with PMPro 3.9+; use the Remove Trial Periods for Existing Members recipe instead. To limit a trial to once per person, use the One-Time Free Trial That Requires a Credit Card recipe.
  */
 function my_pmpro_one_time_sub_delay( $checkout_level ) {
 
